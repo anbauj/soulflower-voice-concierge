@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soulflower AI Voice Concierge & n8n Sales Automation Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            carbon: {
+              950: '#08090b',
+              900: '#0d0e12',
+              800: '#13151a',
+              700: '#1b1e25',
+              600: '#252932'
+            },
+            titanium: {
+              100: '#eef1f6',
+              200: '#d8dde6',
+              300: '#b8c0cc',
+              400: '#8e96a4',
+              500: '#646c7a'
+            },
+            modena: {
+              400: '#ffe033',
+              500: '#ffd200',
+              600: '#e6bd00'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --forged-carbon-bg: #0b0c0f;
+      --forged-carbon-card: #121419;
+      --titanium-silver: #c8d0dc;
+      --titanium-muted: #8e96a4;
+      --modena-yellow: #ffd200;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--forged-carbon-bg);
+      /* Subtle 60% Forged Carbon composite texture */
+      background-image:
+        radial-gradient(circle at 15% 25%, rgba(200, 208, 220, 0.04) 0%, transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(255, 210, 0, 0.035) 0%, transparent 25%),
+        radial-gradient(circle at 75% 80%, rgba(200, 208, 220, 0.03) 0%, transparent 30%),
+        linear-gradient(135deg, #090a0d 0%, #0f1116 50%, #0a0b0e 100%);
+      color: #eef1f6;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 60% Forged Carbon Panel + 30% Titanium Silver Machined Trim */
+    .forged-card {
+      background: linear-gradient(160deg, #15181f 0%, #101217 65%, #0d0f13 100%);
+      border: 1px solid rgba(200, 208, 220, 0.18);
+      box-shadow:
+        0 14px 34px -10px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 0 rgba(238, 241, 246, 0.12);
+    }
+
+    /* 30% Brushed Titanium Silver Header / Surface */
+    .titanium-surface {
+      background: linear-gradient(180deg, rgba(200, 208, 220, 0.12) 0%, rgba(142, 150, 164, 0.04) 100%);
+      border-bottom: 1px solid rgba(200, 208, 220, 0.2);
+    }
+
+    .titanium-pill {
+      background: linear-gradient(135deg, rgba(216, 221, 230, 0.16) 0%, rgba(142, 150, 164, 0.07) 100%);
+      border: 1px solid rgba(200, 208, 220, 0.3);
+      color: #eef1f6;
+    }
+
+    .titanium-text-gradient {
+      background: linear-gradient(90deg, #ffffff 0%, #d8dde6 55%, #9aa3b2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 10% Modena Yellow Accents */
+    .modena-btn {
+      background: linear-gradient(135deg, #ffe033 0%, #ffd200 100%);
+      color: #08090b;
+      box-shadow: 0 0 20px rgba(255, 210, 0, 0.25);
+    }
+    .modena-btn:hover {
+      background: linear-gradient(135deg, #ffea61 0%, #ffd91a 100%);
+      box-shadow: 0 0 26px rgba(255, 210, 0, 0.42);
+    }
+
+    .modena-border-glow {
+      border: 1px solid rgba(255, 210, 0, 0.45);
+      box-shadow:
+        0 16px 38px -10px rgba(0, 0, 0, 0.85),
+        0 0 24px -6px rgba(255, 210, 0, 0.14),
+        inset 0 1px 0 0 rgba(255, 210, 0, 0.25);
+    }
+
+    .pulse-ring {
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 210, 0, 0.8); }
+      70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(255, 210, 0, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 210, 0, 0); }
+    }
+
+    .row-highlight {
+      animation: highlightFade 2.4s ease-out;
+    }
+    @keyframes highlightFade {
+      0% { background-color: rgba(255, 210, 0, 0.26); }
+      100% { background-color: transparent; }
+    }
+
+    /* Custom Scrollbar in Titanium & Carbon */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0c0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e333d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ffd200;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-modena-500 selection:text-carbon-950">
+
+  <!-- Top Navigation Bar (Forged Carbon + Brushed Titanium Trim + Modena Yellow Highlights) -->
+  <header class="border-b border-titanium-300/20 bg-carbon-900/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-11 h-11 rounded-xl modena-btn flex items-center justify-center font-extrabold text-xl tracking-tighter">
+          SF
+        </div>
+        <div>
+          <div class="flex items-center gap-3">
+            <h1 class="text-lg md:text-xl font-extrabold tracking-tight titanium-text-gradient">
+              SOULFLOWER AI OPERATIONS & VOICE CONCIERGE
+            </h1>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-modena-500/15 text-modena-400 border border-modena-500/40 font-bold uppercase tracking-wider">
+              Vapi • n8n • Gemini
+            </span>
+          </div>
+          <p class="text-xs text-titanium-400 font-medium">
+            Department: AI Transformation & Sales Operations • Marol Andheri, Mumbai
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg titanium-pill text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-modena-500 animate-ping"></span>
+          <span class="w-2 h-2 rounded-full bg-modena-500 -ml-4"></span>
+          <span class="text-titanium-200 mono">WEBHOOK :8000 ONLINE</span>
+        </div>
+        <button onclick="toggleConfigModal()" class="px-3.5 py-2 rounded-lg titanium-pill hover:border-titanium-100 text-xs font-semibold transition">
+          ⚙️ API & n8n Settings
+        </button>
+        <button onclick="resetDemo()" class="px-3.5 py-2 rounded-lg modena-btn text-xs font-extrabold uppercase tracking-wide transition">
+          ↺ Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-[1440px] w-full mx-auto px-6 py-6 flex-1 space-y-6">
+
+    <!-- KPI Row (Forged Carbon Cards + Titanium Silver Typography + Modena Yellow Accents) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl forged-card relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-titanium-300"></div>
+        <p class="text-[11px] uppercase tracking-widest text-titanium-400 font-bold">Active D2C Orders</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-orders" class="text-2xl md:text-3xl font-extrabold text-titanium-100 mono">4</span>
+          <span class="text-xs text-titanium-300 font-medium">Real-Time Sync</span>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl forged-card relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-modena-500"></div>
+        <p class="text-[11px] uppercase tracking-widest text-titanium-400 font-bold">Voice Leads & Carts Captured</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-leads" class="text-2xl md:text-3xl font-extrabold text-modena-500 mono">1</span>
+          <span class="text-xs text-titanium-300">Code: <code class="text-modena-400 font-bold">SOULCARE10</code></span>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl forged-card relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-titanium-300"></div>
+        <p class="text-[11px] uppercase tracking-widest text-titanium-400 font-bold">n8n / Voice Tool Executions</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-logs" class="text-2xl md:text-3xl font-extrabold text-titanium-100 mono">2</span>
+          <span class="text-xs text-titanium-300 mono">Latency: 310ms</span>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl forged-card relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-modena-500"></div>
+        <p class="text-[11px] uppercase tracking-widest text-titanium-400 font-bold">Est. Revenue Protected</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-revenue" class="text-2xl md:text-3xl font-extrabold text-modena-500 mono">₹1,700</span>
+          <span class="text-xs text-titanium-300 font-medium">Automated Funnel</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left 7 Columns: Live Orders, Sales Leads, and Product Catalog -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Live D2C Orders Table -->
+        <div class="rounded-2xl forged-card overflow-hidden">
+          <div class="px-5 py-4 titanium-surface flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-modena-500"></span>
+              <h2 class="text-sm md:text-base font-extrabold tracking-wide uppercase text-titanium-100">
+                Live Soulflower Orders Telemetry
+              </h2>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded titanium-pill mono">
+              AUTO-SYNC ON TOOL CALL
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-titanium-300/15 text-[11px] uppercase tracking-wider text-titanium-300 bg-carbon-950/60">
+                  <th class="py-3 px-4 font-bold">Order ID</th>
+                  <th class="py-3 px-4 font-bold">Customer & City</th>
+                  <th class="py-3 px-4 font-bold">Soulflower SKU Items</th>
+                  <th class="py-3 px-4 font-bold">Live Dispatch Status</th>
+                  <th class="py-3 px-4 text-right font-bold">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody" class="divide-y divide-titanium-300/10 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- High-Intent Voice Leads & Abandoned Cart Follow-ups -->
+        <div class="rounded-2xl forged-card overflow-hidden">
+          <div class="px-5 py-4 titanium-surface flex items-center justify-between">
+            <div>
+              <h2 class="text-sm md:text-base font-extrabold tracking-wide uppercase text-titanium-100 flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-modena-500"></span>
+                High-Intent Voice Leads & WhatsApp Automations
+              </h2>
+              <p class="text-xs text-titanium-400 mt-0.5">Captured via <code class="text-modena-400 mono">capture_sales_lead</code> tool in Vapi & n8n</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-titanium-300/15 text-[11px] uppercase tracking-wider text-titanium-300 bg-carbon-950/60">
+                  <th class="py-2.5 px-4 font-bold">Lead / Time</th>
+                  <th class="py-2.5 px-4 font-bold">Customer & Phone</th>
+                  <th class="py-2.5 px-4 font-bold">Hair / Skin Concern</th>
+                  <th class="py-2.5 px-4 font-bold">n8n Follow-Up Action</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody" class="divide-y divide-titanium-300/10 text-xs">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Soulflower Flagship Product Catalog -->
+        <div class="rounded-2xl forged-card overflow-hidden">
+          <div class="px-5 py-4 titanium-surface flex items-center justify-between">
+            <div>
+              <h2 class="text-sm md:text-base font-extrabold tracking-wide uppercase text-titanium-100">
+                Soulflower Product RAG Matrix (Titanium Index)
+              </h2>
+              <p class="text-xs text-titanium-400">Queried dynamically by <code class="text-modena-400 mono">recommend_products</code> with carrier dilution & upsell logic</p>
+            </div>
+          </div>
+          <div id="products-grid" class="p-5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right 5 Columns: Interactive Voice AI Concierge + Vapi/n8n Webhook Simulator + Live Logs -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Hero Interactive Voice AI Concierge Card (Forged Carbon + Modena Yellow Halo) -->
+        <div class="rounded-2xl forged-card modena-border-glow p-5">
+          <div class="flex items-center justify-between pb-4 border-b border-titanium-300/20">
+            <div class="flex items-center gap-3.5">
+              <button id="mic-btn" onclick="toggleVoiceRecognition()" class="w-12 h-12 rounded-2xl modena-btn flex items-center justify-center transition font-extrabold text-xl">
+                🎙️
+              </button>
+              <div>
+                <h2 class="text-base font-extrabold text-titanium-100 tracking-tight flex items-center gap-2">
+                  TALK TO "AANYA" (VOICE AI)
+                </h2>
+                <p id="voice-status" class="text-xs text-modena-400 font-medium">
+                  Click Modena Mic to speak or trigger a command below
+                </p>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-titanium-200 cursor-pointer titanium-pill px-2.5 py-1.5 rounded-lg">
+              <input type="checkbox" id="tts-toggle" checked class="accent-[#ffd200] rounded" />
+              <span class="font-semibold">Voice TTS</span>
+            </label>
+          </div>
+
+          <!-- Conversation Box -->
+          <div id="chat-box" class="mt-4 h-56 overflow-y-auto rounded-xl bg-carbon-950 border border-titanium-300/20 p-3.5 space-y-3 text-xs">
+            <div class="flex items-start gap-2.5">
+              <span class="px-2 py-0.5 rounded bg-modena-500 text-carbon-950 font-extrabold uppercase tracking-wider text-[10px]">Aanya AI</span>
+              <p class="text-titanium-100 leading-relaxed">
+                Namaste! Welcome to Soulflower Farm-to-Face Support. I can track your order, modify or cancel shipments, or recommend the best Rosemary & Essential Oil routine for your hair and skin. How can I help you today?
+              </p>
+            </div>
+          </div>
+
+          <!-- Input & Send Button -->
+          <div class="mt-3.5 flex gap-2">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="Ask about order SF-1042, hair fall, or cancel SF-1043..."
+              onkeydown="if(event.key==='Enter') sendConciergeMessage()"
+              class="flex-1 rounded-xl bg-carbon-950 border border-titanium-300/30 px-3.5 py-2.5 text-xs text-titanium-100 placeholder-titanium-400 focus:outline-none focus:border-modena-500"
+            />
+            <button onclick="sendConciergeMessage()" class="px-5 py-2.5 rounded-xl modena-btn font-extrabold text-xs uppercase tracking-wider transition">
+              Send
+            </button>
+          </div>
+
+          <!-- Quick Demo Prompts -->
+          <div class="mt-4 pt-3 border-t border-titanium-300/15">
+            <p class="text-[11px] uppercase tracking-wider text-titanium-300 mb-2 font-bold">
+              ⚡ Instant Voice / Tool Commands:
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="quickPrompt('Where is my order SF-1042?')" class="px-2.5 py-1.5 rounded-lg titanium-pill hover:border-modena-500 hover:text-modena-400 text-[11px] font-medium transition">
+                📍 Track Order #SF-1042
+              </button>
+              <button onclick="quickPrompt('I have severe hair fall and dandruff, which Soulflower oil should I use?')" class="px-2.5 py-1.5 rounded-lg titanium-pill hover:border-modena-500 hover:text-modena-400 text-[11px] font-medium transition">
+                🌿 Consult: Hair Fall + Dandruff
+              </button>
+              <button onclick="quickPrompt('Please cancel my order SF-1043')" class="px-2.5 py-1.5 rounded-lg titanium-pill hover:border-modena-500 hover:text-modena-400 text-[11px] font-medium transition">
+                ✕ Cancel Order #SF-1043
+              </button>
+              <button onclick="quickPrompt('Send a 10% discount payment link for my pending order SF-1045')" class="px-2.5 py-1.5 rounded-lg titanium-pill hover:border-modena-500 hover:text-modena-400 text-[11px] font-medium transition">
+                ⚡ Recover Cart #SF-1045 (10% Off)
+              </button>
+              <button onclick="quickPrompt('Send the Rosemary combo & coupon to my WhatsApp 9820554433')" class="px-2.5 py-1.5 rounded-lg titanium-pill hover:border-modena-500 hover:text-modena-400 text-[11px] font-medium transition">
+                📲 Capture Lead + WhatsApp Coupon
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vapi -> n8n Webhook Payload Simulator -->
+        <div class="rounded-2xl forged-card overflow-hidden">
+          <div class="px-5 py-3.5 titanium-surface flex items-center justify-between">
+            <h3 class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-titanium-100">
+              🔌 Vapi.ai Tool-Call Webhook Simulator
+            </h3>
+            <span class="text-[11px] mono text-modena-400 font-bold">POST /api/vapi/webhook</span>
+          </div>
+          <div class="p-5">
+            <p class="text-xs text-titanium-300 mb-3">
+              Fires the exact JSON payload Vapi sends to your n8n Webhook node when a caller invokes a tool.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="triggerVapiWebhook('check_order_status', {order_id: 'SF-1042'})" class="p-2.5 rounded-xl bg-carbon-950 hover:border-modena-500 border border-titanium-300/25 text-left transition group">
+                <div class="text-xs font-bold text-modena-400 mono group-hover:text-modena-300">check_order_status</div>
+                <div class="text-[11px] text-titanium-300 mt-0.5 mono">order_id: "SF-1042"</div>
+              </button>
+              <button onclick="triggerVapiWebhook('recommend_products', {concern: 'bald patches and hair thinning'})" class="p-2.5 rounded-xl bg-carbon-950 hover:border-modena-500 border border-titanium-300/25 text-left transition group">
+                <div class="text-xs font-bold text-titanium-100 mono group-hover:text-modena-400">recommend_products</div>
+                <div class="text-[11px] text-titanium-300 mt-0.5 mono">concern: "hair thinning"</div>
+              </button>
+              <button onclick="triggerVapiWebhook('modify_or_cancel_order', {order_id: 'SF-1045', action: 'send_payment_link'})" class="p-2.5 rounded-xl bg-carbon-950 hover:border-modena-500 border border-titanium-300/25 text-left transition group">
+                <div class="text-xs font-bold text-modena-400 mono group-hover:text-modena-300">modify_or_cancel_order</div>
+                <div class="text-[11px] text-titanium-300 mt-0.5 mono">SF-1045 • payment_link</div>
+              </button>
+              <button onclick="triggerVapiWebhook('capture_sales_lead', {customer_name: 'Aarav Patel', phone: '+919820998877', concern: 'Dandruff & Scalp Itch'})" class="p-2.5 rounded-xl bg-carbon-950 hover:border-modena-500 border border-titanium-300/25 text-left transition group">
+                <div class="text-xs font-bold text-titanium-100 mono group-hover:text-modena-400">capture_sales_lead</div>
+                <div class="text-[11px] text-titanium-300 mt-0.5 mono">Aarav Patel (+9198...)</div>
+              </button>
+            </div>
+            <pre id="webhook-preview" class="mt-3.5 p-3 rounded-xl bg-carbon-950 border border-titanium-300/20 text-[11px] mono text-modena-400 overflow-x-auto max-h-36">Click any tool button above to inspect the live Vapi toolCall JSON response...</pre>
+          </div>
+        </div>
+
+        <!-- Live Execution Stream -->
+        <div class="rounded-2xl forged-card overflow-hidden">
+          <div class="px-5 py-3.5 titanium-surface flex items-center justify-between">
+            <h3 class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-titanium-100">
+              ⚡ Live n8n & Voice Execution Telemetry
+            </h3>
+            <span class="text-[11px] text-titanium-300 mono">LIVE STREAM</span>
+          </div>
+          <div id="logs-container" class="p-5 space-y-2.5 max-h-64 overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="config-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="forged-card modena-border-glow rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-titanium-300/20">
+        <h3 class="text-base font-extrabold uppercase tracking-wide text-titanium-100">⚙️ LLM & n8n Integration Settings</h3>
+        <button onclick="toggleConfigModal()" class="text-titanium-300 hover:text-modena-400 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-titanium-300">
+        Optional: Add your free Gemini or Groq API key for dynamic LLM consultations. Works out-of-the-box even without keys!
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-titanium-200 mb-1">Gemini API Key (Optional)</label>
+          <input id="cfg-gemini" type="password" placeholder="AIzaSy..." class="w-full rounded-lg bg-carbon-950 border border-titanium-300/30 px-3 py-2 text-xs text-titanium-100 focus:outline-none focus:border-modena-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-titanium-200 mb-1">Groq API Key (Optional)</label>
+          <input id="cfg-groq" type="password" placeholder="gsk_..." class="w-full rounded-lg bg-carbon-950 border border-titanium-300/30 px-3 py-2 text-xs text-titanium-100 focus:outline-none focus:border-modena-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-titanium-200 mb-1">n8n Webhook URL (Reference)</label>
+          <input id="cfg-n8n" type="text" value="http://localhost:5678/webhook/vapi-soulflower-webhook" class="w-full rounded-lg bg-carbon-950 border border-titanium-300/30 px-3 py-2 text-xs text-modena-400 mono focus:outline-none focus:border-modena-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="toggleConfigModal()" class="px-5 py-2 rounded-lg modena-btn font-extrabold text-xs uppercase tracking-wider">
+          Save & Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let previousOrderStatuses = {};
+    let recognition = null;
+    let isListening = false;
+
+    function statusBadge(status) {
+      if (status.includes('Cancelled')) {
+        return `<span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-carbon-950 text-titanium-400 border border-titanium-400/40 line-through">${status}</span>`;
+      }
+      if (status.includes('10% Off') || status.includes('Pending')) {
+        return `<span class="px-2.5 py-1 rounded-md text-[11px] font-extrabold uppercase tracking-wider bg-modena-500 text-carbon-950 shadow-sm">${status}</span>`;
+      }
+      if (status.includes('Delivered')) {
+        return `<span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider titanium-pill text-titanium-100">${status}</span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-modena-500/15 text-modena-400 border border-modena-500/40">${status}</span>`;
+    }
+
+    async function fetchDashboard() {
+      try {
+        const res = await fetch('/api/dashboard');
+        const data = await res.json();
+
+        // Update KPIs
+        document.getElementById('kpi-orders').textContent = data.metrics.active_orders;
+        document.getElementById('kpi-leads').textContent = data.metrics.leads_captured;
+        document.getElementById('kpi-logs').textContent = data.metrics.automations_executed;
+        document.getElementById('kpi-revenue').textContent = '₹' + data.metrics.estimated_revenue_saved_inr.toLocaleString('en-IN');
+
+        // Render Orders
+        const ordersTbody = document.getElementById('orders-tbody');
+        ordersTbody.innerHTML = data.orders.map(o => {
+          const changed = previousOrderStatuses[o.order_id] && previousOrderStatuses[o.order_id] !== o.status;
+          previousOrderStatuses[o.order_id] = o.status;
+          const itemsList = o.items.map(i => `${i.qty}× ${i.name}`).join('<br/>');
+          return `
+            <tr class="${changed ? 'row-highlight' : ''} hover:bg-titanium-300/5 transition">
+              <td class="py-3.5 px-4 font-extrabold mono text-modena-400">${o.order_id}</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-titanium-100">${o.customer_name}</div>
+                <div class="text-xs text-titanium-400 mono">${o.city} • ${o.phone}</div>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-titanium-200">
+                ${itemsList}
+                <div class="text-[11px] text-titanium-400 mt-1">${o.notes}</div>
+              </td>
+              <td class="py-3.5 px-4">
+                ${statusBadge(o.status)}
+                <div class="text-[11px] text-titanium-300 mt-1.5 mono">${o.current_location}</div>
+              </td>
+              <td class="py-3.5 px-4 text-right font-extrabold mono text-titanium-100">₹${o.total_amount_inr}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render Leads
+        const leadsTbody = document.getElementById('leads-tbody');
+        leadsTbody.innerHTML = data.leads.map(l => `
+          <tr class="hover:bg-titanium-300/5 transition">
+            <td class="py-3 px-4 mono text-modena-400 font-bold">${l.lead_id}<div class="text-[10px] text-titanium-400">${l.timestamp.split(' ')[1] || l.timestamp}</div></td>
+            <td class="py-3 px-4"><div class="font-bold text-titanium-100">${l.customer_name}</div><div class="text-titanium-400 mono">${l.phone}</div></td>
+            <td class="py-3 px-4 text-titanium-200">${l.concern}<div class="text-[11px] text-modena-400 font-semibold mt-0.5">${l.recommended_products}</div></td>
+            <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-md titanium-pill text-[11px] font-semibold">${l.follow_up_status}</span></td>
+          </tr>
+        `).join('');
+
+        // Render Products
+        const productsGrid = document.getElementById('products-grid');
+        productsGrid.innerHTML = data.products.map(p => `
+          <div class="p-3.5 rounded-xl bg-carbon-950/90 border border-titanium-300/20 hover:border-titanium-300/45 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs font-bold text-titanium-100 leading-snug">${p.name}</h4>
+                <span class="text-xs font-extrabold mono text-modena-400 whitespace-nowrap">₹${p.discounted_price_inr}</span>
+              </div>
+              <p class="text-[11px] text-titanium-400 mt-1.5">Targets: <span class="text-titanium-200 font-medium">${p.concerns.slice(0, 4).join(', ')}</span></p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-titanium-300/15 flex items-center justify-between text-[10px] mono text-titanium-400">
+              <span>STOCK: ${p.stock}</span>
+              <span class="text-titanium-200">PAIR: ${p.upsell_pair.replace('Soulflower ', '')}</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Render Logs
+        const logsContainer = document.getElementById('logs-container');
+        logsContainer.innerHTML = data.logs.map(log => `
+          <div class="p-3 rounded-xl bg-carbon-950 border border-titanium-300/20 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="mono font-bold text-modena-400">${log.tool_name}()</span>
+              <span class="text-[10px] text-titanium-400 mono">${log.timestamp} • ${log.source}</span>
+            </div>
+            <p class="text-titanium-200 mt-1 text-[11px]">${log.summary}</p>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error('Error loading dashboard:', err);
+      }
+    }
+
+    function appendChatMessage(sender, text, toolBadge = null) {
+      const box = document.getElementById('chat-box');
+      const isAgent = sender === 'Aanya AI';
+      const badgeHtml = toolBadge
+        ? `<span class=" px-2 py-0.5 rounded bg-titanium-300/15 text-modena-400 border border-modena-500/30 mono text-[10px] font-bold">TOOL: ${toolBadge}</span>`
+        : '';
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-2.5';
+      div.innerHTML = `
+        <span class="px-2 py-0.5 rounded ${isAgent ? 'bg-modena-500 text-carbon-950 font-extrabold' : 'titanium-pill text-titanium-100 font-bold'} uppercase tracking-wider text-[10px] whitespace-nowrap">${sender}</span>
+        <div class="text-titanium-100 leading-relaxed flex-1">
+          ${badgeHtml ? `<div class="mb-1">${badgeHtml}</div>` : ''}
+          <p>${text}</p>
+        </div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function speakText(text) {
+      const ttsEnabled = document.getElementById('tts-toggle').checked;
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.03;
+      utterance.pitch = 1.05;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function sendConciergeMessage(customText = null) {
+      const input = document.getElementById('chat-input');
+      const message = customText || input.value.trim();
+      if (!message) return;
+      if (!customText) input.value = '';
+
+      appendChatMessage('Caller', message);
+
+      try {
+        const res = await fetch('/api/concierge/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message,
+            gemini_api_key: document.getElementById('cfg-gemini').value.trim(),
+            groq_api_key: document.getElementById('cfg-groq').value.trim()
+          })
+        });
+        const data = await res.json();
+        appendChatMessage('Aanya AI', data.reply, data.tool_triggered);
+        speakText(data.reply);
+        await fetchDashboard();
+      } catch (err) {
+        appendChatMessage('Aanya AI', 'Sorry, I encountered a connection issue.');
+      }
+    }
+
+    function quickPrompt(text) {
+      sendConciergeMessage(text);
+    }
+
+    async function triggerVapiWebhook(toolName, args) {
+      const payload = {
+        message: {
+          type: "tool-calls",
+          toolCalls: [
+            {
+              id: "call_sf_" + Math.floor(Math.random() * 9000 + 1000),
+              type: "function",
+              function: {
+                name: toolName,
+                arguments: args
+              }
+            }
+          ]
+        }
+      };
+
+      const res = await fetch('/api/vapi/webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('webhook-preview').textContent = JSON.stringify(data, null, 2);
+      if (data.results && data.results[0]) {
+        appendChatMessage('Aanya AI', data.results[0].result, toolName);
+        speakText(data.results[0].result);
+      }
+      await fetchDashboard();
+    }
+
+    async function resetDemo() {
+      await fetch('/api/reset-demo', { method: 'POST' });
+      await fetchDashboard();
+    }
+
+    function toggleConfigModal() {
+      const modal = document.getElementById('config-modal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function toggleVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micBtn = document.getElementById('mic-btn');
+      const statusEl = document.getElementById('voice-status');
+
+      if (!SpeechRecognition) {
+        alert('Browser speech recognition works best in Google Chrome or Microsoft Edge. You can also click any of the instant voice prompt buttons below!');
+        return;
+      }
+
+      if (!recognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          micBtn.classList.add('pulse-ring');
+          statusEl.textContent = 'LISTENING... Speak your Soulflower order or hair/skin query now';
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          sendConciergeMessage(transcript);
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.classList.remove('pulse-ring');
+          statusEl.textContent = 'Click Modena Mic to speak or trigger a command below';
+        };
+      }
+
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+
+    // Initial load & polling
+    fetchDashboard();
+    setInterval(fetchDashboard, 4000);
+  </script>
+</body>
+</html>

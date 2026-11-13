@@ -1,0 +1,351 @@
+{
+  "name": "Soulflower D2C Inbound Voice AI Concierge (Vapi + Gemini + Order API)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vapi-soulflower-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111101",
+      "name": "Vapi Tool Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        360
+      ],
+      "webhookId": "soulflower-vapi-webhook-01"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst message = body.message || body;\nconst toolCalls = message.toolCalls || message.toolCallList || [];\nconst firstCall = toolCalls[0] || {\n  id: 'call_test_001',\n  function: {\n    name: body.tool_name || 'check_order_status',\n    arguments: body.arguments || { order_id: 'SF-1042' }\n  }\n};\n\nlet args = firstCall.function?.arguments || {};\nif (typeof args === 'string') {\n  try { args = JSON.parse(args); } catch (e) { args = {}; }\n}\n\nreturn [\n  {\n    json: {\n      toolCallId: firstCall.id || 'call_default',\n      toolName: firstCall.function?.name || 'check_order_status',\n      args\n    }\n  }\n];"
+      },
+      "id": "11111111-1111-4111-8111-111111111102",
+      "name": "Parse Vapi Tool Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.toolName }}",
+                    "rightValue": "check_order_status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check_order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.toolName }}",
+                    "rightValue": "recommend_products",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "recommend_products"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.toolName }}",
+                    "rightValue": "modify_or_cancel_order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "modify_order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.toolName }}",
+                    "rightValue": "capture_sales_lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "capture_lead"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111103",
+      "name": "Route by Tool Name",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        700,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://localhost:8000/api/orders/{{ $json.args.order_id || 'SF-1042' }}",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111104",
+      "name": "GET Order Status (Soulflower API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/products/recommend",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"concern\": \"{{ $json.args.concern || 'hair fall and dandruff' }}\",\n  \"source\": \"n8n Workflow\"\n}",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111105",
+      "name": "POST AI Product Consultation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/orders/action",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"order_id\": \"{{ $json.args.order_id || 'SF-1043' }}\",\n  \"action\": \"{{ $json.args.action || 'cancel' }}\",\n  \"reason\": \"{{ $json.args.reason || 'Requested via Vapi Voice Agent' }}\",\n  \"new_address\": \"{{ $json.args.new_address || '' }}\",\n  \"source\": \"n8n Workflow\"\n}",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111106",
+      "name": "POST Modify or Cancel Order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/leads",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customer_name\": \"{{ $json.args.customer_name || 'Soulflower Caller' }}\",\n  \"phone\": \"{{ $json.args.phone || '+919820112233' }}\",\n  \"concern\": \"{{ $json.args.concern || 'Hair Fall Consultation' }}\",\n  \"recommended_products\": \"{{ $json.args.recommended_products || 'Soulflower Rosemary Essential Oil + Castor Oil' }}\",\n  \"source\": \"n8n Workflow\"\n}",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111107",
+      "name": "POST Capture Lead & WhatsApp Coupon",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        590
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const toolCallId = $('Parse Vapi Tool Payload').first().json.toolCallId;\nconst apiResult = $input.first().json;\n\nreturn [\n  {\n    json: {\n      results: [\n        {\n          toolCallId: toolCallId,\n          result: apiResult.voice_response || JSON.stringify(apiResult)\n        }\n      ]\n    }\n  }\n];"
+      },
+      "id": "11111111-1111-4111-8111-111111111108",
+      "name": "Format Vapi Tool Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111109",
+      "name": "Respond to Vapi Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Vapi Tool Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse Vapi Tool Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Vapi Tool Payload": {
+      "main": [
+        [
+          {
+            "node": "Route by Tool Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Tool Name": {
+      "main": [
+        [
+          {
+            "node": "GET Order Status (Soulflower API)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "POST AI Product Consultation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "POST Modify or Cancel Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "POST Capture Lead & WhatsApp Coupon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Order Status (Soulflower API)": {
+      "main": [
+        [
+          {
+            "node": "Format Vapi Tool Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST AI Product Consultation": {
+      "main": [
+        [
+          {
+            "node": "Format Vapi Tool Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Modify or Cancel Order": {
+      "main": [
+        [
+          {
+            "node": "Format Vapi Tool Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST Capture Lead & WhatsApp Coupon": {
+      "main": [
+        [
+          {
+            "node": "Format Vapi Tool Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Vapi Tool Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Vapi Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
